@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>芳韵 — 精油搭配助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* === RESET & BASE === */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F2F9F8;--bg2:#E4F0EE;--bg3:#D5E8E4;
+  --text:#2A3D38;--text2:#4A6B62;--text3:#7A9E94;
+  --accent:#3D8B7A;--accent2:#5AA898;--accent-light:#A8D5CB;
+  --green:#5A9A6B;--green-light:#E6F4EA;
+  --rose:#C07070;--rose-light:#FAEDED;
+  --amber:#B8963A;--amber-light:#FFF8E8;
+  --card:#FFFFFF;--card-border:#C8DED8;
+  --shadow:0 2px 12px rgba(42,61,56,.07);
+  --shadow-lg:0 8px 32px rgba(42,61,56,.11);
+  --radius:12px;--radius-sm:8px;
+  --font-h:'Noto Serif SC',serif;--font-b:'Noto Sans SC',sans-serif;
+  --transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* === HEADER === */
+.header{background:linear-gradient(135deg,#F2F9F8 0%,#E0F2EE 50%,#D2ECE6 100%);border-bottom:1px solid var(--card-border);padding:16px 24px;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:36px;height:36px}
+.logo h1{font-family:var(--font-h);font-size:1.5rem;font-weight:700;color:var(--text);letter-spacing:2px}
+.logo-sub{font-size:.7rem;color:var(--text3);font-weight:300;letter-spacing:4px;margin-top:-2px}
+
+/* === NAV TABS === */
+.nav-tabs{display:flex;gap:4px;background:var(--bg2);border-radius:10px;padding:4px}
+.nav-tab{font-family:var(--font-b);font-size:.85rem;font-weight:500;padding:8px 18px;border:none;background:transparent;color:var(--text3);cursor:pointer;border-radius:8px;transition:var(--transition);white-space:nowrap}
+.nav-tab:hover{color:var(--text2)}
+.nav-tab.active{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(42,61,56,.1)}
+
+/* === MAIN === */
+.main{max-width:960px;margin:0 auto;padding:24px 16px 80px}
+.tab-content{display:none;animation:fadeUp .4s ease}
+.tab-content.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* === SECTION HEADERS === */
+.section-head{margin-bottom:24px}
+.section-head h2{font-family:var(--font-h);font-size:1.4rem;font-weight:600;color:var(--text);margin-bottom:4px}
+.section-head p{font-size:.85rem;color:var(--text3)}
+
+/* === OIL LIBRARY === */
+.oil-input-area{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:20px;margin-bottom:24px;box-shadow:var(--shadow)}
+.oil-input-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.oil-type-toggle{display:flex;gap:4px;margin-bottom:12px;background:var(--bg2);border-radius:8px;padding:3px}
+.oil-type-btn{font-size:.78rem;padding:6px 14px;border:none;background:transparent;color:var(--text3);cursor:pointer;border-radius:6px;transition:var(--transition);font-family:var(--font-b)}
+.oil-type-btn.active{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.autocomplete-wrap{position:relative;flex:1;min-width:200px}
+.autocomplete-wrap input{width:100%;padding:10px 14px;border:1px solid var(--card-border);border-radius:var(--radius-sm);font-size:.9rem;font-family:var(--font-b);background:var(--bg);color:var(--text);outline:none;transition:var(--transition)}
+.autocomplete-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,139,122,.1)}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius-sm);max-height:200px;overflow-y:auto;z-index:50;display:none;box-shadow:var(--shadow-lg)}
+.autocomplete-list.show{display:block}
+.autocomplete-item{padding:8px 14px;font-size:.85rem;cursor:pointer;transition:background .15s}
+.autocomplete-item:hover,.autocomplete-item.highlighted{background:var(--bg2);color:var(--accent)}
+.autocomplete-item .type-badge{font-size:.65rem;padding:1px 6px;border-radius:4px;margin-left:6px;font-weight:500}
+.type-eo{background:var(--green-light);color:var(--green)}
+.type-carrier{background:var(--amber-light);color:var(--amber)}
+.btn{padding:10px 20px;border:none;border-radius:var(--radius-sm);font-size:.85rem;font-family:var(--font-b);font-weight:500;cursor:pointer;transition:var(--transition)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 12px rgba(61,139,122,.25)}
+.btn-outline{background:transparent;border:1px solid var(--card-border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:6px 12px;font-size:.78rem}
+.btn-danger{background:transparent;border:1px solid var(--rose);color:var(--rose)}
+.btn-danger:hover{background:var(--rose);color:#fff}
+
+/* OIL TAGS */
+.oil-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.oil-tag{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--bg2);border:1px solid var(--card-border);border-radius:20px;font-size:.82rem;color:var(--text);transition:var(--transition);animation:fadeUp .3s ease}
+.oil-tag.eo{border-color:var(--green);background:var(--green-light)}
+.oil-tag.carrier{border-color:var(--amber);background:var(--amber-light)}
+.oil-tag .remove{width:16px;height:16px;border-radius:50%;border:none;background:rgba(0,0,0,.1);color:var(--text2);cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+.oil-tag .remove:hover{background:var(--rose);color:#fff}
+.oil-count{font-size:.78rem;color:var(--text3);margin-top:12px}
+
+/* === RECIPE CARDS === */
+.recipe-cats{display:flex;gap:4px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px}
+.recipe-cat-btn{font-size:.8rem;padding:7px 16px;border:1px solid var(--card-border);background:var(--card);color:var(--text2);cursor:pointer;border-radius:20px;transition:var(--transition);white-space:nowrap;font-family:var(--font-b)}
+.recipe-cat-btn:hover{border-color:var(--accent)}
+.recipe-cat-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.recipe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.recipe-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);transition:var(--transition);position:relative;overflow:hidden}
+.recipe-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.recipe-card .cat-ribbon{position:absolute;top:0;left:0;right:0;height:3px}
+.cat-beauty{background:linear-gradient(90deg,#C4A0B0,#E0C4D0)}
+.cat-body{background:linear-gradient(90deg,#7AB8A0,#A8D8C8)}
+.cat-spa{background:linear-gradient(90deg,#80B0C8,#A8D0E0)}
+.cat-room{background:linear-gradient(90deg,#B8C8A0,#D0DEC0)}
+.recipe-card h3{font-family:var(--font-h);font-size:1.05rem;font-weight:600;margin-bottom:8px;padding-right:36px}
+.recipe-card .match-badge{position:absolute;top:16px;right:16px;font-size:.65rem;padding:3px 8px;border-radius:10px;font-weight:600}
+.match-full{background:var(--green-light);color:var(--green)}
+.match-almost{background:var(--amber-light);color:var(--amber)}
+.match-low{background:var(--bg2);color:var(--text3)}
+.recipe-ingredients{margin:10px 0;padding:10px;background:var(--bg);border-radius:var(--radius-sm);font-size:.82rem;line-height:1.8}
+.recipe-ingredients .ing-item{display:inline-flex;align-items:center;gap:3px;margin-right:8px}
+.recipe-ingredients .owned{color:var(--green);font-weight:500}
+.recipe-ingredients .missing{color:var(--rose);font-weight:500;text-decoration:underline wavy var(--rose)}
+.recipe-ingredients .neutral{color:var(--text2)}
+.recipe-meta{font-size:.8rem;color:var(--text2);margin-top:10px}
+.recipe-meta dt{font-weight:600;color:var(--text);margin-top:8px;font-size:.78rem;text-transform:uppercase;letter-spacing:1px}
+.recipe-meta dd{margin-top:2px;line-height:1.6}
+.recipe-safety{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.safety-tag{font-size:.7rem;padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:3px}
+.safety-warn{background:#FFF3E0;color:#E65100}
+.safety-ok{background:var(--green-light);color:var(--green)}
+.recipe-actions{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--bg2)}
+.fav-btn{background:none;border:1px solid var(--card-border);border-radius:8px;padding:6px 14px;font-size:.78rem;cursor:pointer;transition:var(--transition);display:flex;align-items:center;gap:4px;font-family:var(--font-b);color:var(--text2)}
+.fav-btn:hover{border-color:var(--rose);color:var(--rose)}
+.fav-btn.saved{background:var(--rose-light);border-color:var(--rose);color:var(--rose)}
+.suggest-buy{margin-top:8px;padding:8px 12px;background:var(--amber-light);border-radius:var(--radius-sm);font-size:.78rem;color:var(--amber);display:flex;align-items:center;gap:6px}
+
+/* === MY RECIPES === */
+.my-recipe-actions{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.manual-form{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:24px;margin-bottom:24px;box-shadow:var(--shadow);display:none}
+.manual-form.show{display:block;animation:fadeUp .3s ease}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-size:.78rem;font-weight:500;color:var(--text2)}
+.form-group input,.form-group textarea,.form-group select{padding:9px 12px;border:1px solid var(--card-border);border-radius:var(--radius-sm);font-size:.85rem;font-family:var(--font-b);background:var(--bg);color:var(--text);outline:none;transition:var(--transition);resize:vertical}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,139,122,.1)}
+.form-actions{grid-column:1/-1;display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state svg{width:64px;height:64px;margin-bottom:16px;opacity:.4}
+.empty-state p{font-size:.9rem}
+
+/* === MANUAL INGREDIENT BUILDER === */
+.mf-ing-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.mf-ing-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg);border-radius:var(--radius-sm);font-size:.85rem;border:1px solid var(--card-border)}
+.mf-ing-item .ing-name{flex:1;font-weight:500;color:var(--text)}
+.mf-ing-item .ing-amount{color:var(--accent);font-weight:500;min-width:60px;text-align:right}
+.mf-ing-item .ing-type-tag{font-size:.65rem;padding:1px 6px;border-radius:4px;font-weight:500}
+.mf-ing-item .remove{width:20px;height:20px;border-radius:50%;border:none;background:rgba(0,0,0,.08);color:var(--text3);cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;transition:var(--transition);flex-shrink:0}
+.mf-ing-item .remove:hover{background:var(--rose);color:#fff}
+.mf-ing-add-row{display:flex;gap:8px;align-items:flex-start}
+.mf-ac-wrap{flex:1;min-width:0}
+.mf-amount-input{width:90px!important;flex-shrink:0}
+#mfIngAddBtn{flex-shrink:0}
+
+/* === FILTER BAR === */
+.filter-bar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.filter-bar input{flex:1;min-width:180px;padding:8px 14px;border:1px solid var(--card-border);border-radius:var(--radius-sm);font-size:.85rem;font-family:var(--font-b);background:var(--bg);outline:none;transition:var(--transition)}
+.filter-bar input:focus{border-color:var(--accent)}
+.filter-bar select{padding:8px 12px;border:1px solid var(--card-border);border-radius:var(--radius-sm);font-size:.85rem;font-family:var(--font-b);background:var(--bg);outline:none;transition:var(--transition);cursor:pointer}
+
+/* === TOAST === */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:#fff;padding:12px 24px;border-radius:10px;font-size:.85rem;z-index:200;opacity:0;transition:all .4s ease;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* === RESPONSIVE === */
+@media(max-width:640px){
+  .header{padding:12px 16px}
+  .header-inner{flex-direction:column;gap:12px}
+  .nav-tabs{width:100%;justify-content:center}
+  .nav-tab{font-size:.78rem;padding:7px 12px}
+  .recipe-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .oil-input-row{flex-direction:column}
+  .autocomplete-wrap{min-width:100%}
+  .main{padding:16px 12px 80px}
+  .logo h1{font-size:1.25rem}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--accent-light);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+/* Decorative background grain */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");z-index:-1}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+<div class="header-inner">
+  <div class="logo">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 8c-4 0-7 3-7 7v2c-2 1-3 3-3 5v8l-2 10c-3 15-5 25-5 35 0 14 8 22 17 22s17-8 17-22c0-10-2-20-5-35l-2-10v-8c0-2-1-4-3-5v-2c0-4-3-7-7-7z" fill="#3D8B7A" opacity=".13"/>
+      <rect x="43" y="8" width="14" height="12" rx="4" fill="#3D8B7A"/>
+      <rect x="46" y="0" width="8" height="10" rx="3" fill="#5AA898"/>
+      <path d="M40 30v-5c0-2.5 2-4.5 4.5-4.5h11c2.5 0 4.5 2 4.5 4.5v5" stroke="#3D8B7A" stroke-width="1.5" fill="none"/>
+      <path d="M38 35c-3 15-5 25-5 35 0 13 7.5 20 17 20s17-7 17-20c0-10-2-20-5-35" stroke="#3D8B7A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="50" cy="65" rx="10" ry="12" fill="#3D8B7A" opacity=".08"/>
+      <path d="M50 82c0 0-2 6-2 8 0 2 1 3 2 3s2-1 2-3c0-2-2-8-2-8z" fill="#3D8B7A" opacity=".5"/>
+      <line x1="44" y1="40" x2="56" y2="40" stroke="#3D8B7A" stroke-width="1" opacity=".3"/>
+      <line x1="43" y1="50" x2="57" y2="50" stroke="#3D8B7A" stroke-width="1" opacity=".2"/>
+    </svg>
+    <div>
+      <h1>芳韵</h1>
+      <div class="logo-sub">FRAGRANT CHARM</div>
+    </div>
+  </div>
+  <nav class="nav-tabs" id="mainNav">
+    <button class="nav-tab active" data-tab="library">我的精油库</button>
+    <button class="nav-tab" data-tab="recommend">推荐配方</button>
+    <button class="nav-tab" data-tab="myrecipes">我的配方</button>
+  </nav>
+</div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- TAB: MY OIL LIBRARY -->
+<div class="tab-content active" id="tab-library">
+  <div class="section-head">
+    <h2>我的精油库</h2>
+    <p>管理你拥有的精油和基底油，系统将据此为你推荐配方</p>
+  </div>
+  <div class="oil-input-area">
+    <div class="oil-input-row">
+      <div class="autocomplete-wrap">
+        <input type="text" id="oilInput" placeholder="输入精油或基底油名称，从下拉列表中选择添加" autocomplete="off">
+        <div class="autocomplete-list" id="oilDropdown"></div>
+      </div>
+    </div>
+    <div style="font-size:.75rem;color:var(--text3);margin-top:8px">输入关键词后，请从下拉列表中点选对应精油以添加，系统自动识别单方精油与基底油</div>
+  </div>
+  <div class="oil-count" id="oilCount"></div>
+  <div class="oil-tags" id="oilTags"></div>
+</div>
+
+<!-- TAB: RECOMMENDED RECIPES -->
+<div class="tab-content" id="tab-recommend">
+  <div class="section-head">
+    <h2>推荐配方</h2>
+    <p>根据你的精油库智能匹配，优先展示你能调配的配方</p>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="recipeSearch" placeholder="搜索配方名称或功效...">
+    <select id="recipeSort">
+      <option value="match">按匹配度排序</option>
+      <option value="name">按名称排序</option>
+    </select>
+  </div>
+  <div class="recipe-cats" id="recipeCats">
+    <button class="recipe-cat-btn active" data-cat="all">全部</button>
+    <button class="recipe-cat-btn" data-cat="beauty">美容配方</button>
+    <button class="recipe-cat-btn" data-cat="body">身体配方</button>
+    <button class="recipe-cat-btn" data-cat="spa">水疗配方</button>
+    <button class="recipe-cat-btn" data-cat="room">房间配方</button>
+  </div>
+  <div class="recipe-grid" id="recipeGrid"></div>
+</div>
+
+<!-- TAB: MY RECIPES -->
+<div class="tab-content" id="tab-myrecipes">
+  <div class="section-head">
+    <h2>我的配方</h2>
+    <p>收藏的配方和手动录入的配方都在这里</p>
+  </div>
+  <div class="my-recipe-actions">
+    <button class="btn btn-primary" id="toggleManualForm">手动录入配方</button>
+    <select id="myRecipeFilter" class="btn btn-outline" style="padding:8px 14px">
+      <option value="all">全部配方</option>
+      <option value="saved">收藏配方</option>
+      <option value="manual">手动录入</option>
+    </select>
+  </div>
+  <div class="manual-form" id="manualForm">
+    <h3 style="font-family:var(--font-h);margin-bottom:16px;font-size:1rem">录入新配方</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>配方名称</label><input type="text" id="mfName" placeholder="如：晚安助眠按摩油"></div>
+      <div class="form-group"><label>分类</label>
+        <select id="mfCat"><option value="beauty">美容配方</option><option value="body">身体配方</option><option value="spa">水疗配方</option><option value="room">房间配方</option></select>
+      </div>
+      <div class="form-group full">
+        <label>配方成分</label>
+        <div id="mfIngList" class="mf-ing-list"></div>
+        <div class="mf-ing-add-row">
+          <div class="autocomplete-wrap mf-ac-wrap">
+            <input type="text" id="mfIngInput" placeholder="输入精油或基底油名称" autocomplete="off">
+            <div class="autocomplete-list" id="mfIngDropdown"></div>
+          </div>
+          <input type="number" id="mfIngAmount" placeholder="数量" class="mf-amount-input" min="1" step="1" disabled>
+          <span id="mfIngUnit" style="font-size:.82rem;color:var(--text2);min-width:24px"></span>
+          <button class="btn btn-outline btn-sm" id="mfIngAddBtn" disabled>添加</button>
+        </div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:4px">从下拉列表选择精油后输入数量，单位自动匹配（基底油=ml，单方精油=滴）</div>
+      </div>
+      <div class="form-group full"><label>功效</label><input type="text" id="mfEffect" placeholder="如：安神助眠，缓解压力"></div>
+      <div class="form-group full"><label>使用方法</label><textarea id="mfUsage" rows="2" placeholder="如：睡前涂抹手腕和脚底"></textarea></div>
+      <div class="form-group full"><label>注意事项（根据所选精油自动生成，可手动修改）</label><textarea id="mfSafety" rows="3" placeholder="选择精油后将自动填入安全提示"></textarea></div>
+      <div class="form-actions">
+        <button class="btn btn-outline" id="cancelManual">取消</button>
+        <button class="btn btn-primary" id="saveManual">保存配方</button>
+      </div>
+    </div>
+  </div>
+  <div class="recipe-grid" id="myRecipeGrid"></div>
+  <div class="empty-state" id="myRecipeEmpty" style="display:none">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0016.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+    <p>还没有收藏或录入配方，去「推荐配方」看看吧</p>
+  </div>
+</div>
+
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* === PLACEHOLDER FOR JS - will be filled in sections === */
+
+/* --- DATA: Essential Oils & Carrier Oils --- */
+const ESSENTIAL_OILS = ['薰衣草','茶树','玫瑰','柠檬','甜橙','佛手柑','迷迭香','薄荷','尤加利','乳香','依兰','天竺葵','快乐鼠尾草','广藿香','丝柏','雪松','檀香','茉莉','橙花','苦橙叶','柠檬香茅','葡萄柚','马郁兰','罗马洋甘菊','德国洋甘菊','杜松浆果','黑胡椒','生姜','肉桂','丁香','百里香','没药','岩兰草','花梨木','山鸡椒','月桂','永久花','玫瑰草','绿花白千层','白千层','松针','冷杉','欧芹','莳萝','香蜂草','缬草','穗甘松','安息香','芫荽','小茴香','甜茴香','肉豆蔻','豆蔻','当归','艾草','白术','川芎','胡萝卜籽油'];
+const CARRIER_OILS = ['甜杏仁油','荷荷芭油','葡萄籽油','月见草油','椰子油','橄榄油','玫瑰果油','摩洛哥坚果油','小麦胚芽油','牛油果油','山茶花油','琉璃苣油','澳洲坚果油','榛子油'];
+const ALL_OILS = [...ESSENTIAL_OILS.map(n=>({name:n,type:'essential'})),...CARRIER_OILS.map(n=>({name:n,type:'carrier'}))];
+
+/* --- DATA: Recipes --- */
+const RECIPES = [
+  /* BEAUTY */
+  {id:1,name:'亮白焕肤精华油',cat:'beauty',ingredients:[{name:'荷荷芭油',amount:'10ml'},{name:'柠檬',amount:'2滴'},{name:'薰衣草',amount:'2滴'},{name:'天竺葵',amount:'1滴'}],effect:'提亮肤色，淡化色斑，均匀肤色',usage:'洁面后取2-3滴涂抹面部，轻柔按摩至吸收，每晚使用',safety:'⚠️柠檬精油具光敏性，使用后12小时内避免日晒。孕妇慎用。儿童不建议使用。宠物请远离。',tags:{sun:true,preg:'caution',child:'no',pet:'no'}},
+  {id:2,name:'抗衰紧致面部油',cat:'beauty',ingredients:[{name:'玫瑰果油',amount:'10ml'},{name:'乳香',amount:'2滴'},{name:'玫瑰',amount:'1滴'},{name:'檀香',amount:'1滴'}],effect:'促进细胞再生，紧致肌肤，减少细纹',usage:'每晚洁面后取3-4滴，由内向外按摩面部和颈部',safety:'孕早期避免使用乳香。儿童不适用。对宠物无明显风险。无光敏性。',tags:{sun:false,preg:'caution',child:'no',pet:'ok'}},
+  {id:3,name:'控油祛痘护理油',cat:'beauty',ingredients:[{name:'荷荷芭油',amount:'10ml'},{name:'茶树',amount:'3滴'},{name:'薰衣草',amount:'2滴'},{name:'柠檬',amount:'1滴'}],effect:'抗菌消炎，调节油脂分泌，修复痘印',usage:'局部点涂于痘痘部位，或稀释后全脸使用',safety:'⚠️含柠檬，使用后避免日晒。茶树精油浓度较高时可能刺激敏感肌。孕妇慎用茶树。宠物（尤其猫）对茶树精油敏感，请远离。',tags:{sun:true,preg:'caution',child:'no',pet:'no'}},
+  {id:4,name:'保湿滋润面部油',cat:'beauty',ingredients:[{name:'甜杏仁油',amount:'8ml'},{name:'玫瑰果油',amount:'2ml'},{name:'玫瑰',amount:'1滴'},{name:'橙花',amount:'2滴'},{name:'薰衣草',amount:'1滴'}],effect:'深层保湿，修复干燥肌肤，提升肌肤光泽',usage:'早晚洁面后取3-4滴涂抹面部',safety:'适合大多数肤质。孕妇可用。儿童6岁以上可用。宠物安全。无光敏性。',tags:{sun:false,preg:'ok',child:'ok',pet:'ok'}},
+  {id:5,name:'眼部抗皱精华油',cat:'beauty',ingredients:[{name:'玫瑰果油',amount:'5ml'},{name:'荷荷芭油',amount:'5ml'},{name:'乳香',amount:'1滴'},{name:'玫瑰',amount:'1滴'}],effect:'淡化眼周细纹，紧致眼部肌肤',usage:'取1-2滴用无名指轻点眼周，勿直接接触眼睛',safety:'避免精油入眼。孕妇前三个月避免乳香。无光敏性。宠物安全。',tags:{sun:false,preg:'caution',child:'no',pet:'ok'}},
+  {id:6,name:'毛孔收敛爽肤水',cat:'beauty',ingredients:[{name:'丝柏',amount:'3滴'},{name:'天竺葵',amount:'2滴'},{name:'薰衣草',amount:'2滴'}],effect:'收缩毛孔，平衡油脂，清新肌肤',usage:'使用前摇匀，喷洒面部或用化妆棉擦拭（需配合纯净水100ml）',safety:'需充分摇匀。可加入少许芦荟胶助乳化。孕妇避免丝柏。儿童可用。宠物安全。',tags:{sun:false,preg:'no',child:'ok',pet:'ok'}},
+  {id:7,name:'淡斑亮肤按摩油',cat:'beauty',ingredients:[{name:'摩洛哥坚果油',amount:'10ml'},{name:'柠檬',amount:'2滴'},{name:'乳香',amount:'1滴'}],effect:'淡化色斑和痘印，提亮暗沉肤色',usage:'晚间洁面后按摩面部5分钟',safety:'⚠️柠檬有光敏性，仅限晚间使用。孕妇避免。宠物安全。',tags:{sun:true,preg:'no',child:'no',pet:'ok'}},
+  {id:8,name:'唇部滋润修护油',cat:'beauty',ingredients:[{name:'荷荷芭油',amount:'5ml'},{name:'甜橙',amount:'1滴'},{name:'薰衣草',amount:'1滴'}],effect:'修护干裂嘴唇，滋润保湿',usage:'取少量涂抹唇部，可作唇膜过夜使用',safety:'用量极少即可。甜橙光敏性较弱但白天仍需注意。孕妇和儿童均可用。',tags:{sun:false,preg:'ok',child:'ok',pet:'ok'}},
+  /* BODY */
+  {id:9,name:'肌肉舒缓按摩油',cat:'body',ingredients:[{name:'甜杏仁油',amount:'20ml'},{name:'薰衣草',amount:'4滴'},{name:'马郁兰',amount:'3滴'},{name:'黑胡椒',amount:'2滴'}],effect:'缓解肌肉酸痛，促进血液循环，放松紧张肌肉',usage:'运动后取适量涂抹酸痛部位，深度按摩5-10分钟',safety:'黑胡椒可能引起皮肤温热感，敏感肌减量。孕妇避免马郁兰。儿童减半用量。宠物远离。',tags:{sun:false,preg:'no',child:'caution',pet:'no'}},
+  {id:10,name:'关节养护油',cat:'body',ingredients:[{name:'椰子油',amount:'20ml'},{name:'生姜',amount:'3滴'},{name:'迷迭香',amount:'3滴'},{name:'杜松浆果',amount:'2滴'}],effect:'温通关节，缓解关节僵硬和疼痛',usage:'温热后涂抹关节部位，按摩至发热',safety:'生姜精油浓度高可能刺激皮肤。⚠️孕妇禁用迷迭香和杜松浆果。癫痫患者避免迷迭香。宠物远离。',tags:{sun:false,preg:'no',child:'no',pet:'no'}},
+  {id:11,name:'纤体紧致按摩油',cat:'body',ingredients:[{name:'葡萄籽油',amount:'20ml'},{name:'葡萄柚',amount:'4滴'},{name:'杜松浆果',amount:'3滴'},{name:'丝柏',amount:'2滴'}],effect:'促进淋巴排毒，减少水肿，紧致肌肤',usage:'沐浴后涂抹腰腹及大腿，向心方向按摩',safety:'⚠️葡萄柚有光敏性，使用后避免日晒。孕妇避免杜松浆果和丝柏。儿童不建议。宠物安全。',tags:{sun:true,preg:'no',child:'no',pet:'ok'}},
+  {id:12,name:'安眠助睡按摩油',cat:'body',ingredients:[{name:'甜杏仁油',amount:'15ml'},{name:'薰衣草',amount:'4滴'},{name:'快乐鼠尾草',amount:'2滴'},{name:'罗马洋甘菊',amount:'2滴'}],effect:'深度放松，缓解焦虑，促进优质睡眠',usage:'睡前涂抹于手腕、太阳穴、脚底，轻柔按摩',safety:'快乐鼠尾草可能增强酒精效果，用后避免饮酒。⚠️孕妇禁用快乐鼠尾草。儿童可用薰衣草和洋甘菊。宠物中猫对精油敏感。',tags:{sun:false,preg:'no',child:'caution',pet:'caution'}},
+  {id:13,name:'经期舒缓腹部油',cat:'body',ingredients:[{name:'甜杏仁油',amount:'15ml'},{name:'快乐鼠尾草',amount:'3滴'},{name:'薰衣草',amount:'3滴'},{name:'马郁兰',amount:'2滴'}],effect:'缓解经期痉挛，舒缓下腹不适',usage:'温热后涂于小腹，顺时针按摩，可覆盖热敷',safety:'⚠️孕妇绝对禁用此配方。快乐鼠尾草有通经作用。儿童不适用。宠物安全。',tags:{sun:false,preg:'no',child:'no',pet:'ok'}},
+  {id:14,name:'免疫提升按摩油',cat:'body',ingredients:[{name:'椰子油',amount:'20ml'},{name:'茶树',amount:'3滴'},{name:'尤加利',amount:'3滴'},{name:'柠檬',amount:'2滴'}],effect:'增强免疫力，抗菌消毒，预防感冒',usage:'涂抹胸口、背部和脚底，轻柔按摩',safety:'⚠️柠檬有光敏性。尤加利不适合6岁以下儿童。孕妇慎用尤加利。猫对茶树和尤加利都敏感，务必远离。',tags:{sun:true,preg:'caution',child:'caution',pet:'no'}},
+  {id:15,name:'手足护理滋润油',cat:'body',ingredients:[{name:'甜杏仁油',amount:'10ml'},{name:'薰衣草',amount:'2滴'},{name:'柠檬',amount:'1滴'},{name:'天竺葵',amount:'1滴'}],effect:'滋润干裂手足，软化角质',usage:'睡前涂抹手足并按摩，可穿棉袜加强吸收',safety:'柠檬有弱光敏性，睡前使用无碍。孕妇和儿童均可。宠物安全。',tags:{sun:false,preg:'ok',child:'ok',pet:'ok'}},
+  {id:16,name:'驱蚊防虫喷雾',cat:'body',ingredients:[{name:'柠檬香茅',amount:'5滴'},{name:'尤加利',amount:'3滴'},{name:'薰衣草',amount:'3滴'}],effect:'天然驱蚊防虫，清新空气',usage:'摇匀后喷洒于皮肤或周围环境（需配合纯净水50ml）',safety:'勿喷入眼睛。2岁以下儿童避免直接皮肤接触。孕妇可用但减量。宠物中猫对尤加利敏感。',tags:{sun:false,preg:'caution',child:'caution',pet:'caution'}},
+  /* SPA */
+  {id:17,name:'深度放松泡浴盐',cat:'spa',ingredients:[{name:'薰衣草',amount:'5滴'},{name:'依兰',amount:'2滴'},{name:'佛手柑',amount:'3滴'}],effect:'全身放松，缓解压力，舒缓肌肉紧张',usage:'将精油与海盐100g混合均匀，加入38-40°C温水中浸泡15-20分钟',safety:'⚠️佛手柑有光敏性，泡浴后6小时内避免日晒。精油必须先与盐混合再入水。孕妇减量使用。儿童6岁以上可用（减半用量）。宠物远离浴室。',tags:{sun:true,preg:'caution',child:'caution',pet:'caution'}},
+  {id:18,name:'排毒净化泡浴',cat:'spa',ingredients:[{name:'杜松浆果',amount:'4滴'},{name:'迷迭香',amount:'3滴'},{name:'柠檬',amount:'3滴'}],effect:'促进排毒排汗，净化身体，提振精神',usage:'混合泻盐150g后加入热水浸泡20分钟，泡后多饮水',safety:'⚠️孕妇禁用此配方（杜松浆果和迷迭香均不适合）。高血压患者慎用迷迭香。柠檬有光敏性。儿童不适用。',tags:{sun:true,preg:'no',child:'no',pet:'ok'}},
+  {id:19,name:'浪漫花香泡浴',cat:'spa',ingredients:[{name:'玫瑰',amount:'2滴'},{name:'依兰',amount:'2滴'},{name:'甜橙',amount:'3滴'}],effect:'滋润肌肤，愉悦心情，浪漫香氛',usage:'混合海盐80g后加入温水浸泡15分钟',safety:'依兰浓度过高可能引起头痛，请勿过量。孕妇可用但减量。儿童安全。无光敏性。宠物安全。',tags:{sun:false,preg:'ok',child:'ok',pet:'ok'}},
+  {id:20,name:'舒筋活络足浴',cat:'spa',ingredients:[{name:'生姜',amount:'3滴'},{name:'薰衣草',amount:'3滴'},{name:'迷迭香',amount:'2滴'}],effect:'温暖双足，促进血液循环，缓解疲劳',usage:'混合海盐50g后加入42°C热水泡脚20分钟',safety:'生姜精油温热感较强，皮肤有伤口勿用。孕妇避免迷迭香。儿童可用薰衣草单独足浴。糖尿病患者水温不宜过高。',tags:{sun:false,preg:'caution',child:'caution',pet:'ok'}},
+  {id:21,name:'面部蒸汽水疗',cat:'spa',ingredients:[{name:'薰衣草',amount:'2滴'},{name:'茶树',amount:'1滴'},{name:'天竺葵',amount:'1滴'}],effect:'深层清洁毛孔，净化肌肤，改善暗沉',usage:'热水中滴入精油，面部距水面30cm，盖毛巾蒸面5-10分钟',safety:'闭眼操作，避免蒸汽灼伤。敏感肌缩短时间。孕妇可用。儿童不建议。宠物远离热蒸汽。',tags:{sun:false,preg:'ok',child:'no',pet:'caution'}},
+  {id:22,name:'身体磨砂膏',cat:'spa',ingredients:[{name:'椰子油',amount:'30ml'},{name:'甜橙',amount:'4滴'},{name:'薰衣草',amount:'3滴'}],effect:'去除老废角质，滋润肌肤，焕发光采',usage:'湿润肌肤后取适量轻柔打圈按摩，温水冲净（需配合细砂糖50g）',safety:'避开面部和伤口处。每周1-2次。孕妇可用。儿童皮肤娇嫩不建议。宠物安全。',tags:{sun:false,preg:'ok',child:'no',pet:'ok'}},
+  {id:23,name:'头皮护理按摩油',cat:'spa',ingredients:[{name:'荷荷芭油',amount:'15ml'},{name:'迷迭香',amount:'3滴'},{name:'薰衣草',amount:'2滴'},{name:'雪松',amount:'2滴'}],effect:'促进头发生长，改善头皮油脂平衡，强韧发根',usage:'涂于头皮轻柔按摩5分钟，停留30分钟后洗发',safety:'孕妇避免迷迭香。儿童不建议。癫痫患者避免迷迭香。宠物安全。无光敏性。',tags:{sun:false,preg:'no',child:'no',pet:'ok'}},
+  {id:24,name:'热石SPA按摩油',cat:'spa',ingredients:[{name:'甜杏仁油',amount:'20ml'},{name:'薰衣草',amount:'3滴'},{name:'檀香',amount:'2滴'},{name:'依兰',amount:'1滴'}],effect:'深度放松身心，平衡能量，滋润肌肤',usage:'配合热石按摩使用，涂抹于身体后放置热石',safety:'热石温度适中避免烫伤。依兰勿过量。孕妇减量可用。儿童不适用热石。宠物安全。',tags:{sun:false,preg:'caution',child:'no',pet:'ok'}},
+  /* ROOM */
+  {id:25,name:'清新空气扩香',cat:'room',ingredients:[{name:'柠檬',amount:'3滴'},{name:'尤加利',amount:'2滴'},{name:'薄荷',amount:'1滴'}],effect:'净化空气，消除异味，清新提神',usage:'加入扩香器，扩香30-60分钟',safety:'薄荷刺激性强，婴幼儿房间避免使用。猫对尤加利敏感，养猫家庭慎用。孕妇可短时间使用。',tags:{sun:false,preg:'caution',child:'no',pet:'no'}},
+  {id:26,name:'安眠助睡扩香',cat:'room',ingredients:[{name:'薰衣草',amount:'3滴'},{name:'罗马洋甘菊',amount:'2滴'},{name:'甜橙',amount:'1滴'}],effect:'营造安宁氛围，促进深度睡眠',usage:'睡前30分钟开启扩香器',safety:'安全性高，孕妇、儿童均可。间歇扩香为佳。宠物安全（低浓度）。无光敏性。',tags:{sun:false,preg:'ok',child:'ok',pet:'ok'}},
+  {id:27,name:'提神醒脑扩香',cat:'room',ingredients:[{name:'迷迭香',amount:'3滴'},{name:'薄荷',amount:'2滴'},{name:'柠檬',amount:'2滴'}],effect:'提高注意力和记忆力，消除困倦',usage:'工作或学习时开启扩香',safety:'不宜晚间使用。癫痫患者避免迷迭香。孕妇慎用迷迭香。6岁以下儿童避免薄荷。猫狗敏感。',tags:{sun:false,preg:'caution',child:'caution',pet:'no'}},
+  {id:28,name:'减压舒心扩香',cat:'room',ingredients:[{name:'佛手柑',amount:'3滴'},{name:'薰衣草',amount:'2滴'},{name:'乳香',amount:'1滴'}],effect:'释放压力，平复焦虑，提升幸福感',usage:'下班后或压力大时使用',safety:'佛手柑有弱光敏性（扩香无碍）。孕妇和儿童可用。宠物中等安全。',tags:{sun:false,preg:'ok',child:'ok',pet:'caution'}},
+  {id:29,name:'浪漫氛围扩香',cat:'room',ingredients:[{name:'依兰',amount:'2滴'},{name:'檀香',amount:'2滴'},{name:'甜橙',amount:'2滴'}],effect:'营造浪漫温馨氛围，放松心情',usage:'约会或休闲时使用',safety:'依兰过量可能头晕，注意用量。孕妇可用。儿童安全。宠物安全。',tags:{sun:false,preg:'ok',child:'ok',pet:'ok'}},
+  {id:30,name:'驱蚊防虫扩香',cat:'room',ingredients:[{name:'柠檬香茅',amount:'3滴'},{name:'薰衣草',amount:'2滴'},{name:'丁香',amount:'1滴'}],effect:'天然驱蚊，净化空气',usage:'傍晚开窗时开启扩香',safety:'丁香精油刺激性较强，勿过量。孕妇慎用丁香。儿童房减量。宠物中猫对丁香敏感。',tags:{sun:false,preg:'caution',child:'caution',pet:'caution'}},
+  {id:31,name:'净化消毒扩香',cat:'room',ingredients:[{name:'茶树',amount:'3滴'},{name:'尤加利',amount:'2滴'},{name:'柠檬',amount:'2滴'}],effect:'杀菌消毒，预防流感，净化室内空气',usage:'感冒季节或家人生病时使用',safety:'猫对茶树和尤加利均敏感，养猫家庭禁用。孕妇短时间可用。儿童3岁以上可用。',tags:{sun:false,preg:'caution',child:'caution',pet:'no'}},
+  {id:32,name:'冥想静心扩香',cat:'room',ingredients:[{name:'乳香',amount:'3滴'},{name:'檀香',amount:'2滴'},{name:'薰衣草',amount:'1滴'}],effect:'静心安神，适合冥想和瑜伽',usage:'冥想或瑜伽前开启',safety:'安全性高。孕早期避免乳香。儿童和宠物均可。无光敏性。',tags:{sun:false,preg:'caution',child:'ok',pet:'ok'}},
+  {id:33,name:'去除潮湿霉味扩香',cat:'room',ingredients:[{name:'山鸡椒',amount:'3滴'},{name:'广藿香',amount:'2滴'},{name:'丝柏',amount:'2滴'}],effect:'去除潮湿霉味，干燥空气',usage:'雨季或潮湿天气使用',safety:'孕妇避免丝柏。儿童可用。宠物安全。',tags:{sun:false,preg:'caution',child:'ok',pet:'ok'}},
+  {id:34,name:'节日喜庆扩香',cat:'room',ingredients:[{name:'甜橙',amount:'3滴'},{name:'肉桂',amount:'1滴'},{name:'丁香',amount:'1滴'}],effect:'温暖甜蜜的节日气氛',usage:'节日聚会时使用',safety:'肉桂和丁香刺激性强，用量宜少。⚠️孕妇禁用肉桂。儿童房慎用。猫对肉桂敏感。',tags:{sun:false,preg:'no',child:'caution',pet:'no'}},
+  {id:35,name:'森林清新扩香',cat:'room',ingredients:[{name:'雪松',amount:'2滴'},{name:'松针',amount:'2滴'},{name:'佛手柑',amount:'2滴'}],effect:'如置身森林般清新，放松身心',usage:'随时使用',safety:'安全性较高。孕妇可用。儿童可用。宠物安全。无光敏性（扩香无碍）。',tags:{sun:false,preg:'ok',child:'ok',pet:'ok'}},
+  {id:36,name:'呼吸通畅扩香',cat:'room',ingredients:[{name:'尤加利',amount:'3滴'},{name:'薄荷',amount:'2滴'},{name:'茶树',amount:'1滴'}],effect:'疏通呼吸道，缓解鼻塞',usage:'感冒鼻塞时使用',safety:'⚠️养猫家庭禁用（茶树+尤加利对猫有毒）。6岁以下儿童避免薄荷和尤加利。孕妇短时间可用。',tags:{sun:false,preg:'caution',child:'no',pet:'no'}}
+];
+
+/* --- STATE --- */
+let myOils = JSON.parse(localStorage.getItem('fy_oils')||'[]');
+let savedRecipes = JSON.parse(localStorage.getItem('fy_saved')||'[]');
+let manualRecipes = JSON.parse(localStorage.getItem('fy_manual')||'[]');
+let currentOilType = 'essential';
+let currentCat = 'all';
+let currentTab = 'library';
+let highlightIdx = -1;
+let selectedFromDropdown = false;
+
+/* --- HELPERS --- */
+function save(){
+  localStorage.setItem('fy_oils',JSON.stringify(myOils));
+  localStorage.setItem('fy_saved',JSON.stringify(savedRecipes));
+  localStorage.setItem('fy_manual',JSON.stringify(manualRecipes));
+}
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+function getOilNames(){return myOils.map(o=>o.name)}
+
+/* --- TAB NAVIGATION --- */
+document.querySelectorAll('.nav-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab=btn.dataset.tab;
+    document.querySelectorAll('.tab-content').forEach(tc=>tc.classList.remove('active'));
+    document.getElementById('tab-'+currentTab).classList.add('active');
+    if(currentTab==='recommend')renderRecipes();
+    if(currentTab==='myrecipes')renderMyRecipes();
+  });
+});
+
+/* --- OIL TYPE TOGGLE --- (removed, auto-detect now) */
+
+/* --- AUTOCOMPLETE --- */
+const oilInput=document.getElementById('oilInput');
+const dropdown=document.getElementById('oilDropdown');
+
+function showDropdown(items){
+  if(!items.length){hideDropdown();return;}
+  dropdown.innerHTML=items.map((o,i)=>`<div class="autocomplete-item${i===highlightIdx?' highlighted':''}" data-name="${o.name}" data-type="${o.type}">
+    ${o.name}<span class="type-badge ${o.type==='essential'?'type-eo':'type-carrier'}">${o.type==='essential'?'精油':'基底油'}</span>
+  </div>`).join('');
+  dropdown.classList.add('show');
+  dropdown.querySelectorAll('.autocomplete-item').forEach(item=>{
+    item.addEventListener('click',()=>{
+      selectedFromDropdown=true;
+      const name=item.dataset.name;
+      const type=item.dataset.type;
+      oilInput.value='';
+      hideDropdown();
+      if(myOils.find(o=>o.name===name)){toast('已存在: '+name);return;}
+      myOils.push({name,type});
+      save();renderOils();
+      toast('已添加: '+name);
+    });
+  });
+}
+function hideDropdown(){dropdown.classList.remove('show');highlightIdx=-1;}
+
+oilInput.addEventListener('input',()=>{
+  const v=oilInput.value.trim();
+  highlightIdx=-1;
+  selectedFromDropdown=false;
+  if(!v){hideDropdown();return;}
+  const matches=ALL_OILS.filter(o=>o.name.includes(v)&&!myOils.find(m=>m.name===o.name));
+  showDropdown(matches.slice(0,10));
+});
+oilInput.addEventListener('keydown',(e)=>{
+  const items=dropdown.querySelectorAll('.autocomplete-item');
+  if(e.key==='ArrowDown'){e.preventDefault();highlightIdx=Math.min(highlightIdx+1,items.length-1);items.forEach((it,i)=>it.classList.toggle('highlighted',i===highlightIdx));}
+  else if(e.key==='ArrowUp'){e.preventDefault();highlightIdx=Math.max(highlightIdx-1,0);items.forEach((it,i)=>it.classList.toggle('highlighted',i===highlightIdx));}
+  else if(e.key==='Enter'){e.preventDefault();if(highlightIdx>=0&&items[highlightIdx]){items[highlightIdx].click();}else{toast('请从下拉列表中选择精油');}}
+  else if(e.key==='Escape'){hideDropdown();}
+});
+document.addEventListener('click',(e)=>{if(!e.target.closest('.autocomplete-wrap'))hideDropdown();});
+
+/* --- ADD/REMOVE OILS (only via dropdown selection) --- */
+
+function removeOil(name){
+  myOils=myOils.filter(o=>o.name!==name);
+  save();renderOils();toast('已移除: '+name);
+}
+
+function renderOils(){
+  const container=document.getElementById('oilTags');
+  const eo=myOils.filter(o=>o.type==='essential');
+  const co=myOils.filter(o=>o.type==='carrier');
+  let html='';
+  if(eo.length){html+='<div style="font-size:.75rem;color:var(--text3);width:100%;margin-bottom:4px;font-weight:500">单方精油</div>';}
+  html+=eo.map(o=>`<span class="oil-tag eo">${o.name}<button class="remove" onclick="removeOil('${o.name}')">&times;</button></span>`).join('');
+  if(co.length){html+='<div style="font-size:.75rem;color:var(--text3);width:100%;margin-bottom:4px;margin-top:12px;font-weight:500">基底油</div>';}
+  html+=co.map(o=>`<span class="oil-tag carrier">${o.name}<button class="remove" onclick="removeOil('${o.name}')">&times;</button></span>`).join('');
+  container.innerHTML=html;
+  document.getElementById('oilCount').textContent=`共 ${eo.length} 支单方精油，${co.length} 种基底油`;
+}
+renderOils();
+
+/* --- RECIPE MATCHING --- */
+function matchRecipe(recipe){
+  const owned=getOilNames();
+  const ings=recipe.ingredients.map(i=>i.name);
+  const matched=ings.filter(n=>owned.includes(n));
+  const missing=ings.filter(n=>!owned.includes(n));
+  const pct=ings.length?Math.round(matched.length/ings.length*100):0;
+  return{matched,missing,pct};
+}
+
+/* --- RENDER RECIPES --- */
+const CAT_LABELS={beauty:'美容配方',body:'身体配方',spa:'水疗配方',room:'房间配方'};
+const CAT_CLASS={beauty:'cat-beauty',body:'cat-body',spa:'cat-spa',room:'cat-room'};
+
+function safetyIcons(tags){
+  let h='';
+  if(tags.sun)h+='<span class="safety-tag safety-warn">☀️ 光敏</span>';
+  if(tags.preg==='no')h+='<span class="safety-tag safety-warn">🤰 孕妇禁用</span>';
+  else if(tags.preg==='caution')h+='<span class="safety-tag safety-warn">🤰 孕妇慎用</span>';
+  else if(tags.preg==='ok')h+='<span class="safety-tag safety-ok">🤰 孕妇可用</span>';
+  if(tags.child==='no')h+='<span class="safety-tag safety-warn">👶 儿童禁用</span>';
+  else if(tags.child==='caution')h+='<span class="safety-tag safety-warn">👶 儿童慎用</span>';
+  else if(tags.child==='ok')h+='<span class="safety-tag safety-ok">👶 儿童可用</span>';
+  if(tags.pet==='no')h+='<span class="safety-tag safety-warn">🐱 宠物禁用</span>';
+  else if(tags.pet==='caution')h+='<span class="safety-tag safety-warn">🐱 宠物慎用</span>';
+  else if(tags.pet==='ok')h+='<span class="safety-tag safety-ok">🐱 宠物安全</span>';
+  return h;
+}
+
+function recipeCard(r,showFav=true,isManual=false){
+  const m=matchRecipe(r);
+  const owned=getOilNames();
+  const badgeClass=m.pct===100?'match-full':m.missing.length<=1?'match-almost':'match-low';
+  const badgeText=m.pct===100?'可调配':m.missing.length<=1?'只差一步':`匹配${m.pct}%`;
+  const isSaved=savedRecipes.includes(r.id)||savedRecipes.includes('m_'+r.id);
+  const ings=r.ingredients.map(i=>{
+    const cls=owned.includes(i.name)?'owned':isManual?'neutral':'missing';
+    return `<span class="ing-item ${cls}">${i.name} ${i.amount}</span>`;
+  }).join(' · ');
+
+  let suggestHtml='';
+  if(m.missing.length===1&&!isManual){
+    suggestHtml=`<div class="suggest-buy">💡 只需再购入 <strong>${m.missing[0]}</strong> 即可调配此配方</div>`;
+  }
+
+  const deleteBtn=isManual?`<button class="fav-btn btn-danger btn-sm" onclick="deleteManualRecipe('${r.id}')">删除</button>`:'';
+  const editBtn=isManual?`<button class="fav-btn btn-sm" onclick="editManualRecipe('${r.id}')" style="border-color:var(--accent);color:var(--accent)">修改</button>`:'';
+
+  return `<div class="recipe-card">
+    <div class="cat-ribbon ${CAT_CLASS[r.cat]||''}"></div>
+    <span class="match-badge ${badgeClass}">${badgeText}</span>
+    <h3>${r.name}</h3>
+    <div style="font-size:.72rem;color:var(--text3);margin-bottom:6px">${CAT_LABELS[r.cat]||''}${isManual?' · 手动录入':''}</div>
+    <div class="recipe-ingredients">${ings}</div>
+    ${suggestHtml}
+    <div class="recipe-meta">
+      <dt>功效</dt><dd>${r.effect}</dd>
+      <dt>使用方法</dt><dd>${r.usage}</dd>
+      <dt>注意事项</dt><dd style="white-space:pre-line">${r.safety}</dd>
+    </div>
+    <div class="recipe-safety">${safetyIcons(r.tags||{})}</div>
+    <div class="recipe-actions">
+      ${!isManual&&showFav?`<button class="fav-btn ${isSaved?'saved':''}" onclick="toggleFav(${typeof r.id==='string'?"'"+r.id+"'":r.id})">${isSaved?'♥ 已收藏':'♡ 收藏配方'}</button>`:''}
+      ${editBtn}
+      ${deleteBtn}
+    </div>
+  </div>`;
+}
+
+function renderRecipes(){
+  const grid=document.getElementById('recipeGrid');
+  const search=document.getElementById('recipeSearch').value.trim();
+  const sort=document.getElementById('recipeSort').value;
+  let list=RECIPES.filter(r=>currentCat==='all'||r.cat===currentCat);
+  if(search)list=list.filter(r=>r.name.includes(search)||r.effect.includes(search));
+  if(sort==='match')list.sort((a,b)=>matchRecipe(b).pct-matchRecipe(a).pct);
+  else list.sort((a,b)=>a.name.localeCompare(b.name,'zh'));
+  grid.innerHTML=list.map(r=>recipeCard(r)).join('');
+}
+
+/* category buttons */
+document.querySelectorAll('.recipe-cat-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.recipe-cat-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat=btn.dataset.cat;
+    renderRecipes();
+  });
+});
+document.getElementById('recipeSearch').addEventListener('input',renderRecipes);
+document.getElementById('recipeSort').addEventListener('change',renderRecipes);
+
+/* --- FAVORITES --- */
+function toggleFav(id){
+  const idx=savedRecipes.indexOf(id);
+  if(idx>-1){savedRecipes.splice(idx,1);toast('已取消收藏');}
+  else{savedRecipes.push(id);toast('已收藏配方');}
+  save();
+  if(currentTab==='recommend')renderRecipes();
+  if(currentTab==='myrecipes')renderMyRecipes();
+}
+
+/* --- MY RECIPES --- */
+function renderMyRecipes(){
+  const grid=document.getElementById('myRecipeGrid');
+  const empty=document.getElementById('myRecipeEmpty');
+  const filter=document.getElementById('myRecipeFilter').value;
+  let cards=[];
+  if(filter==='all'||filter==='saved'){
+    RECIPES.filter(r=>savedRecipes.includes(r.id)).forEach(r=>cards.push(recipeCard(r,true,false)));
+  }
+  if(filter==='all'||filter==='manual'){
+    manualRecipes.forEach(r=>cards.push(recipeCard(r,true,true)));
+  }
+  grid.innerHTML=cards.join('');
+  empty.style.display=cards.length?'none':'block';
+}
+document.getElementById('myRecipeFilter').addEventListener('change',renderMyRecipes);
+
+/* --- MANUAL RECIPE FORM --- */
+let mfIngredients = [];
+let mfSelectedOil = null;
+let mfHighlightIdx = -1;
+const mfIngInput = document.getElementById('mfIngInput');
+const mfIngDropdown = document.getElementById('mfIngDropdown');
+const mfIngAmount = document.getElementById('mfIngAmount');
+const mfIngAddBtn = document.getElementById('mfIngAddBtn');
+
+/* Safety knowledge base */
+const OIL_SAFETY = {
+  '柠檬':{sun:true,preg:'caution',child:'caution',pet:'ok',note:'柠檬具光敏性，使用后12小时避免日晒'},
+  '佛手柑':{sun:true,preg:'ok',child:'ok',pet:'ok',note:'佛手柑有光敏性，涂抹后避免日晒'},
+  '葡萄柚':{sun:true,preg:'caution',child:'caution',pet:'ok',note:'葡萄柚有光敏性，使用后避免日晒'},
+  '甜橙':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '茶树':{sun:false,preg:'caution',child:'caution',pet:'no',note:'猫对茶树精油有毒性反应，养猫家庭禁用'},
+  '尤加利':{sun:false,preg:'caution',child:'no',pet:'no',note:'6岁以下儿童禁用。猫对尤加利敏感'},
+  '薄荷':{sun:false,preg:'caution',child:'no',pet:'caution',note:'6岁以下儿童禁用薄荷。婴幼儿房间避免使用'},
+  '迷迭香':{sun:false,preg:'no',child:'caution',pet:'caution',note:'孕妇禁用迷迭香。癫痫患者避免使用'},
+  '快乐鼠尾草':{sun:false,preg:'no',child:'no',pet:'caution',note:'孕妇禁用。有通经作用。用后避免饮酒'},
+  '薰衣草':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '乳香':{sun:false,preg:'caution',child:'ok',pet:'ok',note:'孕早期（前三个月）避免使用'},
+  '玫瑰':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '橙花':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '依兰':{sun:false,preg:'ok',child:'ok',pet:'ok',note:'依兰浓度过高可能引起头痛，注意用量'},
+  '天竺葵':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '檀香':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '丝柏':{sun:false,preg:'no',child:'ok',pet:'ok',note:'孕妇避免使用丝柏'},
+  '杜松浆果':{sun:false,preg:'no',child:'no',pet:'ok',note:'孕妇禁用杜松浆果'},
+  '马郁兰':{sun:false,preg:'no',child:'caution',pet:'ok',note:'孕妇避免马郁兰'},
+  '黑胡椒':{sun:false,preg:'caution',child:'caution',pet:'caution',note:'可能引起皮肤温热感，敏感肌减量'},
+  '生姜':{sun:false,preg:'caution',child:'caution',pet:'caution',note:'生姜温热感较强，皮肤有伤口勿用'},
+  '肉桂':{sun:false,preg:'no',child:'caution',pet:'no',note:'孕妇禁用肉桂。猫对肉桂敏感'},
+  '丁香':{sun:false,preg:'caution',child:'caution',pet:'no',note:'丁香刺激性较强，勿过量。猫对丁香敏感'},
+  '罗马洋甘菊':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '德国洋甘菊':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '广藿香':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '雪松':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '松针':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '柠檬香茅':{sun:false,preg:'caution',child:'caution',pet:'caution',note:'2岁以下儿童避免直接皮肤接触'},
+  '没药':{sun:false,preg:'no',child:'no',pet:'caution',note:'孕妇禁用没药'},
+  '百里香':{sun:false,preg:'no',child:'no',pet:'caution',note:'孕妇禁用百里香。刺激性较强'},
+  '山鸡椒':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '苦橙叶':{sun:false,preg:'ok',child:'ok',pet:'ok',note:''},
+  '茉莉':{sun:false,preg:'caution',child:'ok',pet:'ok',note:'孕早期慎用茉莉'},
+  '当归':{sun:true,preg:'no',child:'no',pet:'caution',note:'当归有光敏性。孕妇禁用'},
+  '艾草':{sun:false,preg:'no',child:'no',pet:'no',note:'孕妇、儿童、宠物均禁用艾草精油'},
+  '川芎':{sun:false,preg:'no',child:'no',pet:'caution',note:'孕妇禁用川芎'}
+};
+
+function generateSafetyNotes(ingredients) {
+  let hasSun=false, pregStatus='ok', childStatus='ok', petStatus='ok';
+  let notes=[];
+  const prio={no:3,caution:2,ok:1};
+  ingredients.forEach(ing=>{
+    const s=OIL_SAFETY[ing.name];
+    if(!s)return;
+    if(s.sun)hasSun=true;
+    if(prio[s.preg]>(prio[pregStatus]||0))pregStatus=s.preg;
+    if(prio[s.child]>(prio[childStatus]||0))childStatus=s.child;
+    if(prio[s.pet]>(prio[petStatus]||0))petStatus=s.pet;
+    if(s.note)notes.push(s.note);
+  });
+  let lines=[];
+  if(hasSun)lines.push('⚠️ 含光敏性精油，使用后12小时内避免日晒');
+  const pregMap={no:'🤰 孕妇禁用此配方',caution:'🤰 孕妇慎用',ok:'🤰 孕妇可用'};
+  const childMap={no:'👶 儿童禁用',caution:'👶 儿童慎用（6岁以下避免）',ok:'👶 儿童可用'};
+  const petMap={no:'🐱 宠物禁用（尤其猫）',caution:'🐱 宠物慎用',ok:'🐱 宠物安全'};
+  lines.push(pregMap[pregStatus],childMap[childStatus],petMap[petStatus]);
+  const unique=[...new Set(notes)];
+  if(unique.length)lines.push('备注：'+unique.join('；'));
+  return {text:lines.join('\n'), tags:{sun:hasSun,preg:pregStatus,child:childStatus,pet:petStatus}};
+}
+
+function renderMfIngList(){
+  const list=document.getElementById('mfIngList');
+  list.innerHTML=mfIngredients.map((ing,i)=>{
+    const isCarrier=CARRIER_OILS.includes(ing.name);
+    return `<div class="mf-ing-item">
+      <span class="ing-type-tag ${isCarrier?'type-carrier':'type-eo'}">${isCarrier?'基底油':'精油'}</span>
+      <span class="ing-name">${ing.name}</span>
+      <span class="ing-amount">${ing.amount}</span>
+      <button class="remove" onclick="removeMfIng(${i})">&times;</button>
+    </div>`;
+  }).join('');
+  /* auto-update safety */
+  if(mfIngredients.length){
+    const safety=generateSafetyNotes(mfIngredients);
+    document.getElementById('mfSafety').value=safety.text;
+  }
+}
+function removeMfIng(idx){
+  mfIngredients.splice(idx,1);
+  renderMfIngList();
+}
+
+/* Manual form autocomplete */
+function showMfDropdown(items){
+  if(!items.length){hideMfDropdown();return;}
+  mfIngDropdown.innerHTML=items.map((o,i)=>`<div class="autocomplete-item${i===mfHighlightIdx?' highlighted':''}" data-name="${o.name}" data-type="${o.type}">
+    ${o.name}<span class="type-badge ${o.type==='essential'?'type-eo':'type-carrier'}">${o.type==='essential'?'精油':'基底油'}</span>
+  </div>`).join('');
+  mfIngDropdown.classList.add('show');
+  mfIngDropdown.querySelectorAll('.autocomplete-item').forEach(item=>{
+    item.addEventListener('click',()=>{
+      const name=item.dataset.name;
+      const type=item.dataset.type;
+      mfSelectedOil={name,type};
+      mfIngInput.value=name;
+      hideMfDropdown();
+      mfIngAmount.disabled=false;
+      mfIngAddBtn.disabled=false;
+      mfIngAmount.placeholder=type==='carrier'?'如 10':'如 3';
+      document.getElementById('mfIngUnit').textContent=type==='carrier'?'ml':'滴';
+      mfIngAmount.focus();
+    });
+  });
+}
+function hideMfDropdown(){mfIngDropdown.classList.remove('show');mfHighlightIdx=-1;}
+
+mfIngInput.addEventListener('input',()=>{
+  const v=mfIngInput.value.trim();
+  mfHighlightIdx=-1;
+  mfSelectedOil=null;
+  mfIngAmount.disabled=true;
+  mfIngAddBtn.disabled=true;
+  if(!v){hideMfDropdown();return;}
+  const existing=mfIngredients.map(i=>i.name);
+  const matches=ALL_OILS.filter(o=>o.name.includes(v)&&!existing.includes(o.name));
+  showMfDropdown(matches.slice(0,10));
+});
+mfIngInput.addEventListener('keydown',(e)=>{
+  const items=mfIngDropdown.querySelectorAll('.autocomplete-item');
+  if(e.key==='ArrowDown'){e.preventDefault();mfHighlightIdx=Math.min(mfHighlightIdx+1,items.length-1);items.forEach((it,i)=>it.classList.toggle('highlighted',i===mfHighlightIdx));}
+  else if(e.key==='ArrowUp'){e.preventDefault();mfHighlightIdx=Math.max(mfHighlightIdx-1,0);items.forEach((it,i)=>it.classList.toggle('highlighted',i===mfHighlightIdx));}
+  else if(e.key==='Enter'){e.preventDefault();if(mfHighlightIdx>=0&&items[mfHighlightIdx]){items[mfHighlightIdx].click();}else if(!mfSelectedOil){toast('请从下拉列表中选择精油');}}
+  else if(e.key==='Escape'){hideMfDropdown();}
+});
+mfIngAmount.addEventListener('keydown',(e)=>{
+  if(e.key==='Enter'){e.preventDefault();addMfIng();}
+});
+document.addEventListener('click',(e)=>{if(!e.target.closest('.mf-ac-wrap'))hideMfDropdown();});
+
+mfIngAddBtn.addEventListener('click',addMfIng);
+function addMfIng(){
+  if(!mfSelectedOil){toast('请先从列表中选择精油');return;}
+  let amt=mfIngAmount.value.trim();
+  if(!amt){toast('请输入数量');return;}
+  const unit=mfSelectedOil.type==='carrier'?'ml':'滴';
+  amt=amt.replace(/[^0-9.]/g,'')+unit;
+  mfIngredients.push({name:mfSelectedOil.name,amount:amt});
+  mfSelectedOil=null;
+  mfIngInput.value='';
+  mfIngAmount.value='';
+  mfIngAmount.disabled=true;
+  mfIngAddBtn.disabled=true;
+  document.getElementById('mfIngUnit').textContent='';
+  renderMfIngList();
+  mfIngInput.focus();
+}
+
+document.getElementById('toggleManualForm').addEventListener('click',()=>{
+  document.getElementById('manualForm').classList.toggle('show');
+});
+document.getElementById('cancelManual').addEventListener('click',()=>{
+  document.getElementById('manualForm').classList.remove('show');
+  resetManualForm();
+});
+let editingRecipeId = null;
+
+function resetManualForm(){
+  mfIngredients=[];
+  mfSelectedOil=null;
+  editingRecipeId=null;
+  document.getElementById('mfIngList').innerHTML='';
+  ['mfName','mfEffect','mfUsage','mfSafety'].forEach(id=>document.getElementById(id).value='');
+  mfIngInput.value='';mfIngAmount.value='';mfIngAmount.disabled=true;mfIngAddBtn.disabled=true;
+  document.getElementById('mfIngUnit').textContent='';
+  document.querySelector('#manualForm h3').textContent='录入新配方';
+}
+document.getElementById('saveManual').addEventListener('click',()=>{
+  const name=document.getElementById('mfName').value.trim();
+  const cat=document.getElementById('mfCat').value;
+  const effect=document.getElementById('mfEffect').value.trim();
+  const usage=document.getElementById('mfUsage').value.trim();
+  const safetyText=document.getElementById('mfSafety').value.trim();
+  if(!name){toast('请填写配方名称');return;}
+  if(!mfIngredients.length){toast('请至少添加一种精油');return;}
+  const safetyData=generateSafetyNotes(mfIngredients);
+  if(editingRecipeId){
+    /* Update existing */
+    const idx=manualRecipes.findIndex(r=>r.id===editingRecipeId);
+    if(idx>-1){
+      manualRecipes[idx]={...manualRecipes[idx],name,cat,ingredients:[...mfIngredients],effect:effect||'自定义配方',usage:usage||'请参考配方说明',safety:safetyText||safetyData.text,tags:safetyData.tags};
+    }
+    toast('配方已更新');
+  } else {
+    const id='m_'+Date.now();
+    const recipe={id,name,cat,ingredients:[...mfIngredients],effect:effect||'自定义配方',usage:usage||'请参考配方说明',safety:safetyText||safetyData.text,tags:safetyData.tags};
+    manualRecipes.push(recipe);
+    toast('配方已保存');
+  }
+  save();
+  document.getElementById('manualForm').classList.remove('show');
+  resetManualForm();
+  renderMyRecipes();
+});
+
+function deleteManualRecipe(id){
+  manualRecipes=manualRecipes.filter(r=>r.id!==id);
+  savedRecipes=savedRecipes.filter(s=>s!==id);
+  save();renderMyRecipes();toast('配方已删除');
+}
+
+function editManualRecipe(id){
+  const r=manualRecipes.find(r=>r.id===id);
+  if(!r)return;
+  editingRecipeId=id;
+  mfIngredients=[...r.ingredients];
+  document.getElementById('mfName').value=r.name;
+  document.getElementById('mfCat').value=r.cat;
+  document.getElementById('mfEffect').value=r.effect||'';
+  document.getElementById('mfUsage').value=r.usage||'';
+  document.getElementById('mfSafety').value=r.safety||'';
+  renderMfIngList();
+  document.querySelector('#manualForm h3').textContent='修改配方';
+  document.getElementById('manualForm').classList.add('show');
+  document.getElementById('manualForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* --- INIT --- */
+renderOils();
+</script>
+</body>
+</html>
